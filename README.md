@@ -28,9 +28,9 @@ package tests
 
 var Port = 7540
 var DBFile = "../scheduler.db"
-var FullNextDate = false
-var Search = false
-var Token = ``
+var FullNextDate = false  // правила m/w не реализованы
+var Search = false        // поиск не реализован
+var Token = ``            // оставить пустым, если TODO_PASSWORD не задан
 ```
 
 

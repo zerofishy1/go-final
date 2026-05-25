@@ -6,13 +6,12 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -o /out/scheduler .
 
-FROM ubuntu:latest
+FROM alpine:latest
 
 WORKDIR /app
 COPY --from=builder /out/scheduler /app/scheduler
 COPY web /app/web
 
-ENV TODO_PORT=7540
 ENV TODO_DBFILE=/app/scheduler.db
 ENV TODO_PASSWORD=
 

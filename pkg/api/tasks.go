@@ -6,11 +6,17 @@ import (
 	"go-final/pkg/db"
 )
 
+const tasksLimit = 50
+
 func tasksHandler(w http.ResponseWriter, r *http.Request) {
-	tasks, err := db.Tasks(50)
-	if err != nil {
-		writeJson(w, map[string]string{"error": err.Error()})
+	if r.Method != http.MethodGet {
+		http.Error(w, "метод не поддерживается", http.StatusMethodNotAllowed)
 		return
 	}
-	writeJson(w, map[string]any{"tasks": tasks})
+	tasks, err := db.Tasks(tasksLimit)
+	if err != nil {
+		writeError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	writeJson(w, map[string]any{"tasks": tasks}, http.StatusOK)
 }

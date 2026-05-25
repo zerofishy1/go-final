@@ -42,74 +42,74 @@ func checkDate(task *db.Task) error {
 func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	var task db.Task
 	if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
-		writeJson(w, map[string]string{"error": err.Error()})
+		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 	if task.Title == "" {
-		writeJson(w, map[string]string{"error": "не указан заголовок задачи"})
+		writeError(w, "не указан заголовок задачи", http.StatusBadRequest)
 		return
 	}
 	if err := checkDate(&task); err != nil {
-		writeJson(w, map[string]string{"error": err.Error()})
+		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	id, err := db.AddTask(&task)
 	if err != nil {
-		writeJson(w, map[string]string{"error": err.Error()})
+		writeError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	writeJson(w, map[string]string{"id": strconv.FormatInt(id, 10)})
+	writeJson(w, map[string]string{"id": strconv.FormatInt(id, 10)}, http.StatusOK)
 }
 
 func getTaskHandler(w http.ResponseWriter, r *http.Request) {
 	id := r.FormValue("id")
 	if id == "" {
-		writeJson(w, map[string]string{"error": "не указан идентификатор"})
+		writeError(w, "не указан идентификатор", http.StatusBadRequest)
 		return
 	}
 	task, err := db.GetTask(id)
 	if err != nil {
-		writeJson(w, map[string]string{"error": "задача не найдена"})
+		writeError(w, "задача не найдена", http.StatusNotFound)
 		return
 	}
-	writeJson(w, task)
+	writeJson(w, task, http.StatusOK)
 }
 
 func updateTaskHandler(w http.ResponseWriter, r *http.Request) {
 	var task db.Task
 	if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
-		writeJson(w, map[string]string{"error": err.Error()})
+		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 	if task.ID == "" {
-		writeJson(w, map[string]string{"error": "не указан идентификатор"})
+		writeError(w, "не указан идентификатор", http.StatusBadRequest)
 		return
 	}
 	if task.Title == "" {
-		writeJson(w, map[string]string{"error": "не указан заголовок задачи"})
+		writeError(w, "не указан заголовок задачи", http.StatusBadRequest)
 		return
 	}
 	if err := checkDate(&task); err != nil {
-		writeJson(w, map[string]string{"error": err.Error()})
+		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 	if err := db.UpdateTask(&task); err != nil {
-		writeJson(w, map[string]string{"error": err.Error()})
+		writeError(w, err.Error(), http.StatusNotFound)
 		return
 	}
-	writeJson(w, struct{}{})
+	writeJson(w, struct{}{}, http.StatusOK)
 }
 
 func deleteTaskHandler(w http.ResponseWriter, r *http.Request) {
 	id := r.FormValue("id")
 	if id == "" {
-		writeJson(w, map[string]string{"error": "не указан идентификатор"})
+		writeError(w, "не указан идентификатор", http.StatusBadRequest)
 		return
 	}
 	if err := db.DeleteTask(id); err != nil {
-		writeJson(w, map[string]string{"error": err.Error()})
+		writeError(w, err.Error(), http.StatusNotFound)
 		return
 	}
-	writeJson(w, struct{}{})
+	writeJson(w, struct{}{}, http.StatusOK)
 }
